@@ -1,3 +1,4 @@
 test_proclist
 procman
 *.o
+test_control
