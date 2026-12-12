@@ -1,0 +1,50 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", nodesep=0.3, ranksep=0.35, newrank=true, pad=0.3, bgcolor="white"];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, fillcolor="#f4f4f4", color="#555555", margin="0.15,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#555555"];
+
+  start [label="Start: ./procman", shape=oval, fillcolor="#dddddd"];
+  setup [label="Install signal handlers\nsigaction(SIGINT)  ·  sigaction(SIGCHLD)", fillcolor="#fde2c8"];
+  menu  [label="Show menu\nread_int()  →  fgets() / read()", fillcolor="#e8e8e8"];
+  ctrlc [label="Ctrl+C pressed\nSIGINT handler sets flag\nread() fails with EINTR", fillcolor="#fde2c8"];
+  choice [label="Which option?", shape=diamond, fillcolor="#ffffff"];
+
+  subgraph cluster_z { label="create.c (Zakarya)"; fontname="DejaVu Sans"; fontsize=10; color="#9bbbe0"; style="rounded";
+    create [label="Create process\nfork() → child: execvp()\nparent: waitpid()", fillcolor="#d6e6f7"];
+    bg     [label="Background process\nfork() → execvp()\nSIGCHLD → waitpid(WNOHANG)", fillcolor="#d6e6f7"];
+    waitst [label="Wait / exit status\nwaitpid()  ·  WIFEXITED\nWEXITSTATUS  ·  WIFSIGNALED", fillcolor="#d6e6f7"]; }
+
+  subgraph cluster_s { label="proclist.c (Saadia)"; fontname="DejaVu Sans"; fontsize=10; color="#9fd0a8"; style="rounded";
+    list   [label="List processes\nopendir() / readdir() on /proc\nread /proc/[pid]/stat", fillcolor="#dcf1df"];
+    det    [label="Process details\n/proc/[pid]/status\n/proc/[pid]/cmdline", fillcolor="#dcf1df"];
+    tree   [label="Process tree\nPPID from /proc/[pid]/stat\nrecursion from PID 1", fillcolor="#dcf1df"]; }
+
+  subgraph cluster_a { label="control.c (Ali)"; fontname="DejaVu Sans"; fontsize=10; color="#e3a96b"; style="rounded";
+    sig    [label="Kill / stop / continue\ncheck PID (pid > 0, not self)\nkill(pid, SIGTERM | SIGKILL |\nSIGSTOP | SIGCONT)", fillcolor="#fde2c8"];
+    prio   [label="Change priority\ngetpriority(PRIO_PROCESS, pid)\nsetpriority(PRIO_PROCESS, pid, n)", fillcolor="#fde2c8"]; }
+
+  ok    [label="Did the call succeed?", shape=diamond, fillcolor="#ffffff"];
+  good  [label="Print the result\n(new state from /proc/[pid]/stat,\nexit status, nice value...)", fillcolor="#e8e8e8"];
+  bad   [label="Print the reason\nerrno → perror() / message\n(ESRCH, EPERM, EACCES, EINVAL)", fillcolor="#f7d4d4"];
+  exitn [label="Exit: reap remaining children\nwaitpid() then end", shape=oval, fillcolor="#dddddd"];
+
+  start -> setup -> menu -> choice;
+  menu -> ctrlc [style=dashed, label=" Ctrl+C"];
+  ctrlc -> menu [style=dashed, label=" show menu again"];
+  choice -> create; choice -> list; choice -> sig;
+  create -> bg -> waitst [style=invis];
+  list -> det -> tree [style=invis];
+  sig -> prio [style=invis];
+  { rank=same; create; list; sig; }
+  { rank=same; bg; det; prio; }
+  { rank=same; waitst; tree; }
+  choice -> exitn [label=" Exit"];
+  { rank=same; choice; exitn; }
+  note [shape=plaintext, fillcolor="white", style="", fontsize=10, label="(each box in a column is a\nseparate menu option)"];
+  { rank=same; waitst; tree; note; }
+  sig -> note [style=invis];
+  {waitst tree} -> ok; prio -> ok;
+  ok -> good [label=" yes"]; ok -> bad [label=" no (-1)"];
+  back [label="Back to the menu", shape=oval, fillcolor="#dddddd"];
+  good -> back; bad -> back;
+}
