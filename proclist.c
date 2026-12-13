@@ -168,8 +168,17 @@ void show_process_details(int pid)
 
     printf("\nDetails of process %d\n", pid);
     printf("------------------------------\n");
-    /* Kernel threads (like kworker) have an empty command line. */
-    printf("Command : %s\n", n > 0 ? cmd : "[kernel thread]");
+    /* Kernel threads (like kworker) and zombies (finished processes)
+       have an empty command line, so we say which one it is. */
+    if (n > 0) {
+        printf("Command : %s\n", cmd);
+    } else {
+        struct ProcInfo info;
+        if (read_proc_info(pid, &info) == 0 && info.state == 'Z')
+            printf("Command : [none: zombie, finished but not yet reaped]\n");
+        else
+            printf("Command : [none: kernel thread]\n");
+    }
 
     /* --- Part B: chosen lines from the status file --- */
     snprintf(path, sizeof(path), "/proc/%d/status", pid);

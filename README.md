@@ -50,6 +50,18 @@ sudo ./procman       # needed to control other users' processes or set a negativ
 
 To test, start a target process in another terminal, for example `sleep 300 &`, and use its PID.
 
+## Testing the process listing module on its own
+
+Until `main.c` joins everything, `test_proclist.c` runs the three features and the Processes panel by themselves:
+
+```bash
+gcc -Wall -o test_proclist test_proclist.c proclist.c ui_procs.c -lncurses
+./test_proclist list            # every process: PID, PPID, state, nice, name
+./test_proclist details 1       # command line, state, parent, owner, threads, memory
+./test_proclist tree 1          # process tree from PID 1 (try: ./test_proclist tree $$)
+./test_proclist ui              # Processes panel: arrows, Enter, T, Q to quit
+```
+
 ## Deadlines
 
 | Who | Deadline |
