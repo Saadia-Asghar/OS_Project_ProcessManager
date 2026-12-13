@@ -50,6 +50,17 @@ sudo ./procman       # needed to control other users' processes or set a negativ
 
 To test, start a target process in another terminal, for example `sleep 300 &`, and use its PID.
 
+## How the process tree works
+
+Linux shows every running process as a folder in `/proc`, named by its PID. The file `/proc/[pid]/stat` holds the process name, its state and its parent PID (PPID). The program reads every PID folder with `opendir()` and `readdir()`, stores each process in an array, then prints the tree recursively: it prints a process, finds every process whose PPID equals its PID, and does the same for each child one level deeper. The tree starts at PID 1 by default, or at any PID the user chooses.
+
+```
+systemd (1)
+  |- sshd (845)
+    |- bash (1203)
+      |- sleep (1290)
+```
+
 ## Testing the process listing module on its own
 
 Until `main.c` joins everything, `test_proclist.c` runs the three features and the Processes panel by themselves:
