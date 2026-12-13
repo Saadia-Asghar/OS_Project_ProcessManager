@@ -6,7 +6,6 @@ Team: Zakarya Ahmad, Saadia Asghar, Ali Abbas
 
 A menu-driven C program for Linux that creates, lists, watches and controls processes by calling Linux system calls directly, like a small mix of `ps`, `kill`, `nice` and `pstree`.
 
-> Note: the course requires the repository to be named `OS_Project_ProcessManager`. Rename it (Settings, then Repository name) before submission.
 
 ## Features
 
