@@ -1,0 +1,32 @@
+# Makefile for the Process Manager (CS311 Operating Systems)
+# Written by: Zakarya Ahmad
+#
+#   make         build ./procman
+#   make test    build and run the tests for create.c
+#   make clean   delete everything that was built
+
+CC      = gcc
+CFLAGS  = -Wall -Wextra -g -D_DEFAULT_SOURCE -MMD -MP
+LDLIBS  = -lncurses
+
+SRCS = main.c create.c proclist.c control.c utils.c \
+       ui_create.c ui_procs.c ui_control.c
+OBJS = $(SRCS:.c=.o)
+
+all: procman
+
+procman: $(OBJS)
+	$(CC) $(CFLAGS) -o $@ $(OBJS) $(LDLIBS)
+
+test_create: test_create.o create.o control.o utils.o
+	$(CC) $(CFLAGS) -o $@ $^
+
+test: test_create
+	./test_create
+
+clean:
+	rm -f procman test_create *.o *.d
+
+-include $(wildcard *.d)
+
+.PHONY: all test clean
