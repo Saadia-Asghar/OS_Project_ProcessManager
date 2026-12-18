@@ -31,23 +31,34 @@ create.c / create.h    create, background, wait (Zakarya)
 proclist.c / proclist.h  list, details, process tree (Saadia)
 control.c / control.h  signals and priority (Ali)
 utils.c / utils.h      shared helpers (Ali)
-ui_*.c                 optional ncurses UI panels (one per member)
-Makefile               build file (Zakarya)
-report/                final report PDF and screenshots
+ui_create.c            Run panel (Zakarya)
+ui_procs.c             Processes panel (Saadia)
+ui_control.c           Control panel (Ali)
+test_*.c               standalone test programs for the three modules
+Makefile               build and test targets (Zakarya)
 ```
 
 ## Build and run
 
-Requirements: Linux, `gcc`, `make` (and `libncurses-dev` for the optional UI).
+On Windows, double-click `Run-Linux.cmd` in the extracted project folder. It uses WSL if the required tools are installed, or Docker Desktop's Linux engine with a temporary Debian container. The first Docker run downloads the compiler image and any missing build dependencies. The launcher builds in a temporary directory, saves the checks in `linux-verification.log`, and opens the interactive C menu after success. Choose 0 to finish the menu and open the full-screen interface. Press Q to quit.
+
+Requirements: Linux, `gcc`, `make`, and `libncurses-dev`. The default build includes the ncurses interface.
 
 ```bash
 make
 ./procman            # menu version
 ./procman --ui       # optional ncurses UI
-sudo ./procman       # needed to control other users' processes or set a negative nice value
 ```
 
-To test, start a target process in another terminal, for example `sleep 300 &`, and use its PID.
+## Demo
+
+1. Choose **1** and run `echo hello` to show foreground execution and its exit status.
+2. Choose **2** and run `sleep 300`. Copy the displayed PID. The menu returns while the child keeps running.
+3. Choose **4** to find that PID in the process list. Use **5** and enter its PID to show its command, state, parent PID, thread count, and memory fields. Use **6** and enter its PPID to show the manager and its child in the process tree.
+4. Choose **7**, enter the same sleep PID, and select **3** to stop it. Use **5** to check for state `T`. Return to **7** and select **4** to continue it.
+5. Choose **8** and increase the sleep process's nice value, for example from `0` to `5`. Option **4** shows the new value.
+6. Choose **7**, select **1** for SIGTERM, and confirm. The manager reports the background child's termination. To demonstrate option **3** separately, start `sleep 10` in the background and wait for that job to finish.
+7. Choose **0** to exit. For the ncurses version, start `./procman --ui` and press **1**, **2**, or **3** to switch panels. In Processes, press **T** for the tree and **Enter** for details.
 
 ## How the process tree works
 
@@ -60,16 +71,30 @@ systemd (1)
       |- sleep (1290)
 ```
 
-## Testing the process listing module on its own
+## Testing
 
-Until `main.c` joins everything, `test_proclist.c` runs the three features and the Processes panel by themselves:
+`make test` requires Python 3. It builds the application and all three standalone test programs. The creation checks cover exit codes, invalid commands, background reaping, and overlapping foreground and background jobs. The integration test drives the compiled menu, cross-checks a real child's PID, parent, state and nice value against Linux, verifies termination and wait, and navigates the ncurses panels. `make clean` removes the generated binaries and objects.
+
+### Standalone process listing tests
 
 ```bash
-gcc -Wall -o test_proclist test_proclist.c proclist.c ui_procs.c -lncurses
+make test_proclist
 ./test_proclist list            # every process: PID, PPID, state, nice, name
 ./test_proclist details 1       # command line, state, parent, owner, threads, memory
 ./test_proclist tree 1          # process tree from PID 1 (try: ./test_proclist tree $$)
 ./test_proclist ui              # Processes panel: arrows, Enter, T, Q to quit
+```
+
+### Standalone process control tests
+
+Start `sleep 300 &` in a second terminal and use its PID.
+
+```bash
+make test_control
+./test_control signal
+./test_control priority
+./test_control ctrlc
+./test_control ui
 ```
 
 ## Deadlines
