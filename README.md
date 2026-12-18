@@ -31,7 +31,10 @@ create.c / create.h    create, background, wait (Zakarya)
 proclist.c / proclist.h  list, details, process tree (Saadia)
 control.c / control.h  signals and priority (Ali)
 utils.c / utils.h      shared helpers (Ali)
-ui_*.c                 optional ncurses UI panels (one per member)
+ui_create.c            Run panel of the ncurses UI (Zakarya)
+ui_procs.c             Processes panel of the ncurses UI (Saadia)
+ui_control.c           Control panel of the ncurses UI (Ali)
+test_*.c               test programs, one per member (see Testing)
 Makefile               build file (Zakarya)
 report/                final report PDF and screenshots
 ```
@@ -47,7 +50,7 @@ make
 sudo ./procman       # needed to control other users' processes or set a negative nice value
 ```
 
-To test, start a target process in another terminal, for example `sleep 300 &`, and use its PID.
+To try the program, start a target process in another terminal, for example `sleep 300 &`, and use its PID. The menu options are: 1 run (foreground), 2 run (background), 3 wait for a background job, 4 list, 5 details, 6 tree, 7 kill/stop/continue, 8 priority, 0 exit. See Testing below for the automatic tests.
 
 ## How the process tree works
 
@@ -60,9 +63,25 @@ systemd (1)
       |- sleep (1290)
 ```
 
-## Testing the process listing module on its own
+## Testing
 
-Until `main.c` joins everything, `test_proclist.c` runs the three features and the Processes panel by themselves:
+Each member's part has its own test program, so it can be checked without the rest of the project. Make commands:
+
+```bash
+make             # build ./procman
+make test        # build and run the automatic tests for create.c (14 checks)
+make clean       # delete everything that was built
+```
+
+### Process creation (Zakarya): `make test`
+
+`test_create.c` runs automatically and prints PASS or FAIL for each check: foreground exit codes (0, 7, 127), a child killed by a signal, empty and badly quoted commands, background jobs being reaped by the `SIGCHLD` handler (no zombie left), and a background job ending while a foreground command runs. The last line should say `All tests passed (0 failed)`.
+
+To try it by hand, run `./procman` and use menu options 1 to 3, for example `echo hello` (foreground) and `sleep 30` (background). In `./procman --ui`, the Run panel uses F (foreground), B (background) and C (clear ended jobs).
+
+### Process listing (Saadia)
+
+`test_proclist.c` runs the three features and the Processes panel by themselves:
 
 ```bash
 gcc -Wall -o test_proclist test_proclist.c proclist.c ui_procs.c -lncurses
@@ -70,6 +89,18 @@ gcc -Wall -o test_proclist test_proclist.c proclist.c ui_procs.c -lncurses
 ./test_proclist details 1       # command line, state, parent, owner, threads, memory
 ./test_proclist tree 1          # process tree from PID 1 (try: ./test_proclist tree $$)
 ./test_proclist ui              # Processes panel: arrows, Enter, T, Q to quit
+```
+
+### Process control (Ali)
+
+`test_control.c` runs kill/stop/continue, priority, the Ctrl+C handling and the Control panel by themselves. Start a target first in another terminal, for example `sleep 300 &`:
+
+```bash
+gcc -Wall -o test_control test_control.c control.c utils.c proclist.c ui_control.c -lncurses
+./test_control signal           # kill / stop / continue menu
+./test_control priority         # show and change the nice value
+./test_control ctrlc            # small menu loop to try Ctrl+C; 0 to exit
+./test_control ui               # Control panel: P, K, X, S, C, +/-, Q to quit
 ```
 
 ## Deadlines
