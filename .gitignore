@@ -2,3 +2,5 @@ test_proclist
 procman
 *.o
 test_control
+test_create
+*.d
