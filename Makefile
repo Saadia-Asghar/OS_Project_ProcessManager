@@ -2,7 +2,7 @@
 # Written by: Zakarya Ahmad
 #
 #   make         build ./procman
-#   make test    build and run the tests for create.c
+#   make test    build module tests and run the automatic checks
 #   make clean   delete everything that was built
 
 CC      = gcc
@@ -12,6 +12,7 @@ LDLIBS  = -lncurses
 SRCS = main.c create.c proclist.c control.c utils.c \
        ui_create.c ui_procs.c ui_control.c
 OBJS = $(SRCS:.c=.o)
+TESTS = test_create test_proclist test_control
 
 all: procman
 
@@ -21,11 +22,18 @@ procman: $(OBJS)
 test_create: test_create.o create.o control.o utils.o
 	$(CC) $(CFLAGS) -o $@ $^
 
-test: test_create
+test_proclist: test_proclist.o proclist.o ui_procs.o
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+
+test_control: test_control.o control.o utils.o proclist.o ui_control.o
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+
+test: procman $(TESTS)
 	./test_create
+	python3 test_integration.py
 
 clean:
-	rm -f procman test_create *.o *.d
+	rm -f procman $(TESTS) *.o *.d
 
 -include $(wildcard *.d)
 

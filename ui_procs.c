@@ -8,7 +8,7 @@
  *   - arrow keys move the highlighted row
  *   - Enter shows full details of the highlighted process
  *   - T switches between the list view and the tree view
- *   - 1, 2, 3 or Q leaves the panel (ui_main.c then switches panels)
+ *   - 1 or 3 switches panels and Q exits
  *
  * ncurses basics used here:
  *   clear()        wipe the screen
@@ -100,8 +100,11 @@ static void show_details_screen(int pid)
     show_process_details(pid);
     printf("\nPress Enter to go back...");
     fflush(stdout);
-    while (getchar() != '\n')
-        ;                     /* wait for Enter                        */
+    int key;
+    while ((key = getchar()) != '\n' && key != EOF)
+        ;
+    if (key == EOF)
+        clearerr(stdin);
 
     reset_prog_mode();        /* return to the ncurses screen          */
     refresh();
@@ -174,7 +177,7 @@ int processes_panel(void)
             show_details_screen(rows[selected].pid);
         else if (key == '1' || key == '3' || key == 'q' || key == 'Q') {
             timeout(-1);                     /* back to normal blocking getch */
-            return key;                      /* tell ui_main.c to switch */
+            return key;                      /* tell main.c to switch */
         }
     }
 }

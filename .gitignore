@@ -4,3 +4,4 @@ procman
 test_control
 test_create
 *.d
+linux-verification.log
