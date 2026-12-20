@@ -72,7 +72,7 @@ int read_proc_info(int pid, struct ProcInfo *info)
     /* Find where the name starts '(' and ends ')'. */
     char *open  = strchr(line, '(');
     char *close = strrchr(line, ')');
-    if (open == NULL || close == NULL)
+    if (open == NULL || close == NULL || close <= open || close[1] != ' ')
         return -1;
 
     /* Copy the name (the text between the brackets). */
@@ -174,10 +174,12 @@ void show_process_details(int pid)
         printf("Command : %s\n", cmd);
     } else {
         struct ProcInfo info;
-        if (read_proc_info(pid, &info) == 0 && info.state == 'Z')
+        if (read_proc_info(pid, &info) == -1)
+            printf("Command : [unavailable: process may have ended]\n");
+        else if (info.state == 'Z')
             printf("Command : [none: zombie, finished but not yet reaped]\n");
         else
-            printf("Command : [none: kernel thread]\n");
+            printf("Command : [empty]\n");
     }
 
     /* --- Part B: chosen lines from the status file --- */
