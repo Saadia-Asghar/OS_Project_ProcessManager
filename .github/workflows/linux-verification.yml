@@ -1,7 +1,7 @@
 name: Linux process manager
 on:
   push:
-    branches: [saadia-linux-verification]
+    branches: [main]
 
 permissions:
   contents: read
