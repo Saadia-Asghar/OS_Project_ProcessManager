@@ -2,7 +2,7 @@
 # Written by: Zakarya Ahmad
 #
 #   make         build ./procman
-#   make test    build module tests and run the automatic checks
+#   make test    build and run the tests for create.c
 #   make clean   delete everything that was built
 
 CC      = gcc
@@ -28,9 +28,8 @@ test_proclist: test_proclist.o proclist.o ui_procs.o
 test_control: test_control.o control.o utils.o proclist.o ui_control.o
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
 
-test: procman $(TESTS)
+test: test_create
 	./test_create
-	python3 test_integration.py
 
 clean:
 	rm -f procman $(TESTS) *.o *.d

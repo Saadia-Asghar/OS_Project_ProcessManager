@@ -36,16 +36,13 @@ ui_procs.c             Processes panel of the ncurses UI (Saadia)
 ui_control.c           Control panel of the ncurses UI (Ali)
 test_*.c               test programs, one per member (see Testing)
 Makefile               build file (Zakarya)
-test_integration.py    live test of the whole program on Linux
-verify-linux.sh        build + test script used by Run-Linux.cmd
-Run-Linux.cmd          Windows launcher: runs everything inside WSL
 ```
 
 ## Build and run
 
-On Windows, double-click `Run-Linux.cmd` in the extracted project folder. It uses WSL if the required tools are installed, or Docker Desktop's Linux engine with a temporary Debian container. The first Docker run downloads the compiler image and any missing build dependencies. The launcher builds in a temporary directory, saves the checks in `linux-verification.log`, and opens the interactive C menu after success. Choose 0 to finish the menu and open the full-screen interface. Press Q to quit.
+On Windows, open Ubuntu (WSL) and run these commands inside it.
 
-Requirements: Linux, `gcc`, `make`, and `libncurses-dev`. The default build includes the ncurses interface.
+Requirements: Linux, `gcc`, `make`, and `libncurses-dev` (`sudo apt install -y build-essential libncurses-dev`).
 
 ```bash
 make
@@ -82,7 +79,7 @@ Each member's part has its own test program, so it can be checked without the re
 
 ```bash
 make             # build ./procman
-make test        # build everything and run the automatic tests (needs python3)
+make test        # build and run the automatic tests for process creation
 make clean       # delete everything that was built
 ```
 
@@ -115,12 +112,3 @@ make test_control
 ./test_control ctrlc            # small menu loop to try Ctrl+C; 0 to exit
 ./test_control ui               # Control panel: P, K, X, S, C, +/-, Q to quit
 ```
-
-## Deadlines
-
-| Who | Deadline |
-|---|---|
-| Each member's own part (code, UI panel, 2 report sections) | Sun 13 Dec |
-| Shared work: merge, menu and UI frame, final report PDF, mock viva | **Tue 15 Dec (project complete)** |
-| Buffer and viva practice | 16 to 21 Dec |
-| Demo and viva | 22 or 23 Dec |
