@@ -34,7 +34,8 @@ void wait_menu(void);
 /* Prints the background jobs that ended since last time, and forgets them. */
 void report_finished_jobs(void);
 
-/* The same work without any questions, so the ncurses UI can use it too.
+/* The same work without any questions (the menu functions above and
+   test_create.c call these).
    On failure they return -1 and errno says why (EINVAL = empty or badly
    quoted command, EAGAIN can mean the job table is full). */
 
@@ -43,7 +44,7 @@ void report_finished_jobs(void);
 int run_foreground(const char *cmd, int *status);
 
 /* Starts 'cmd' and returns its PID at once. If 'quiet' is 1 the child's
-   output goes to /dev/null (the UI needs that to keep its screen clean). */
+   output goes to /dev/null (test_create.c uses that to keep its output clean). */
 int run_background(const char *cmd, int quiet);
 
 /* Copies the jobs we know about into 'out'. Returns how many. */

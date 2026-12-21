@@ -1,23 +1,20 @@
 /*
  * test_control.c
- * Small program to test Ali's part on its own, before it is joined
- * into the main menu (main.c) and the UI frame (ui_main.c).
+ * Small program to test Ali's part on its own, outside the main
+ * menu (main.c).
  *
- * Build:  gcc -Wall -o test_control test_control.c control.c utils.c proclist.c ui_control.c -lncurses
+ * Build:  make test_control
  * Usage:
  *   ./test_control signal      (kill / stop / continue menu)
  *   ./test_control priority    (show and change nice value)
  *   ./test_control ctrlc       (small menu loop to try Ctrl+C; 0 to exit)
- *   ./test_control ui          (opens the Control panel; Q to quit)
  *
  * Tip: start a target first in another terminal:  sleep 300 &
  */
 #include <stdio.h>
 #include <string.h>
-#include <ncurses.h>
 #include "control.h"
 #include "utils.h"
-#include "ui_control.h"
 
 /* A tiny copy of the menu loop main.c will have, to show Ctrl+C. */
 static void ctrlc_demo(void)
@@ -60,14 +57,8 @@ int main(int argc, char *argv[])
         priority_menu();
     } else if (argc >= 2 && strcmp(argv[1], "ctrlc") == 0) {
         ctrlc_demo();
-    } else if (argc >= 2 && strcmp(argv[1], "ui") == 0) {
-        initscr();                    /* ui_main.c does this in the real program */
-        cbreak();
-        noecho();
-        control_panel();
-        endwin();
     } else {
-        printf("Usage: %s signal | priority | ctrlc | ui\n", argv[0]);
+        printf("Usage: %s signal | priority | ctrlc\n", argv[0]);
         return 1;
     }
     return 0;

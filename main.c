@@ -2,41 +2,14 @@
  * main.c
  * Part of the Process Manager project (CS311 Operating Systems).
  *
- * Sets up the signal handlers, then shows either the text menu
- * (./procman) or the ncurses UI (./procman --ui).
+ * Sets up the signal handlers, then shows the text menu (./procman).
  */
 
 #include <stdio.h>
-#include <string.h>
-#include <locale.h>
-#include <ncurses.h>
 #include "create.h"
 #include "proclist.h"
 #include "control.h"
 #include "utils.h"
-#include "ui_create.h"
-#include "ui_procs.h"
-#include "ui_control.h"
-
-static void run_ui(void)
-{
-    setlocale(LC_ALL, "");
-    initscr();
-    cbreak();
-    noecho();
-    set_escdelay(25);
-
-    int panel = '1';
-    while (panel != 'q' && panel != 'Q') {
-        if (panel == '1')
-            panel = run_panel();
-        else if (panel == '2')
-            panel = processes_panel();
-        else
-            panel = control_panel();
-    }
-    endwin();
-}
 
 static void run_menu(void)
 {
@@ -93,16 +66,13 @@ static void run_menu(void)
 
 int main(int argc, char *argv[])
 {
-    setup_sigint_handler();
-    setup_sigchld_handler();
-
-    if (argc == 2 && strcmp(argv[1], "--ui") == 0)
-        run_ui();
-    else if (argc == 1)
-        run_menu();
-    else {
-        fprintf(stderr, "Usage: %s [--ui]\n", argv[0]);
+    if (argc != 1) {
+        fprintf(stderr, "Usage: %s   (no arguments)\n", argv[0]);
         return 1;
     }
+
+    setup_sigint_handler();
+    setup_sigchld_handler();
+    run_menu();
     return 0;
 }

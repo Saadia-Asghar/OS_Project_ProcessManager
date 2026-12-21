@@ -7,26 +7,24 @@
 
 CC      = gcc
 CFLAGS  = -Wall -Wextra -g -D_DEFAULT_SOURCE -MMD -MP
-LDLIBS  = -lncurses
 
-SRCS = main.c create.c proclist.c control.c utils.c \
-       ui_create.c ui_procs.c ui_control.c
+SRCS = main.c create.c proclist.c control.c utils.c
 OBJS = $(SRCS:.c=.o)
 TESTS = test_create test_proclist test_control
 
 all: procman
 
 procman: $(OBJS)
-	$(CC) $(CFLAGS) -o $@ $(OBJS) $(LDLIBS)
+	$(CC) $(CFLAGS) -o $@ $(OBJS)
 
 test_create: test_create.o create.o control.o utils.o
 	$(CC) $(CFLAGS) -o $@ $^
 
-test_proclist: test_proclist.o proclist.o ui_procs.o
-	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+test_proclist: test_proclist.o proclist.o
+	$(CC) $(CFLAGS) -o $@ $^
 
-test_control: test_control.o control.o utils.o proclist.o ui_control.o
-	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+test_control: test_control.o control.o utils.o proclist.o
+	$(CC) $(CFLAGS) -o $@ $^
 
 test: test_create
 	./test_create

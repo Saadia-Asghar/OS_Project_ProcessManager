@@ -218,7 +218,7 @@ static struct ProcInfo all_procs[MAX_PROCS];   /* every process we found */
 static int proc_count = 0;                     /* how many are in the array */
 
 /* Fills the array 'list' with up to 'max' processes from /proc.
-   Returns how many it found. The UI panel (ui_procs.c) uses this too. */
+   Returns how many it found. */
 int get_all_processes(struct ProcInfo list[], int max)
 {
     int count = 0;

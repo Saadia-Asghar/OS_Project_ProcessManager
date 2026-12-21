@@ -21,8 +21,6 @@ A menu-driven C program for Linux that creates, lists, watches and controls proc
 | Change priority | `getpriority()`, `setpriority()` | Ali |
 | Safe Ctrl+C | `sigaction(SIGINT)` | Ali |
 
-Optional: a full-screen text UI built with ncurses (`./procman --ui`).
-
 ## Project structure
 
 ```
@@ -30,24 +28,23 @@ main.c                 menu loop and signal setup (all)
 create.c / create.h    create, background, wait (Zakarya)
 proclist.c / proclist.h  list, details, process tree (Saadia)
 control.c / control.h  signals and priority (Ali)
-utils.c / utils.h      shared helpers (Ali)
-ui_create.c            Run panel of the ncurses UI (Zakarya)
-ui_procs.c             Processes panel of the ncurses UI (Saadia)
-ui_control.c           Control panel of the ncurses UI (Ali)
-test_*.c               test programs, one per member (see Testing)
+utils.c / utils.h      shared helpers: safe input, Ctrl+C and SIGCHLD handlers (Ali)
+test_create.c          automatic tests for process creation (Zakarya)
+test_proclist.c        runs list, details and tree on their own (Saadia)
+test_control.c         runs signals, priority and Ctrl+C on their own (Ali)
 Makefile               build file (Zakarya)
+Process_Manager_Report.pdf  project report
 ```
 
 ## Build and run
 
 On Windows, open Ubuntu (WSL) and run these commands inside it.
 
-Requirements: Linux, `gcc`, `make`, and `libncurses-dev` (`sudo apt install -y build-essential libncurses-dev`).
+Requirements: Linux, `gcc` and `make` (`sudo apt install -y build-essential`). No other library is needed.
 
 ```bash
 make
-./procman            # menu version
-./procman --ui       # optional ncurses UI
+./procman
 ```
 
 ## Demo
@@ -58,7 +55,7 @@ make
 4. Choose **7**, enter the same sleep PID, and select **3** to stop it. Use **5** to check for state `T`. Return to **7** and select **4** to continue it.
 5. Choose **8** and increase the sleep process's nice value, for example from `0` to `5`. Option **4** shows the new value.
 6. Choose **7**, select **1** for SIGTERM, and confirm. The manager reports the background child's termination. To demonstrate option **3** separately, start `sleep 10` in the background and wait for that job to finish.
-7. Choose **0** to exit. For the ncurses version, start `./procman --ui` and press **1**, **2**, or **3** to switch panels. In Processes, press **T** for the tree and **Enter** for details.
+7. Choose **0** to exit. Ctrl+C at the menu or while typing a PID only cancels the question; it does not close the manager.
 
 To try the program, start a target process in another terminal, for example `sleep 300 &`, and use its PID. The menu options are: 1 run (foreground), 2 run (background), 3 wait for a background job, 4 list, 5 details, 6 tree, 7 kill/stop/continue, 8 priority, 0 exit. See Testing below for the automatic tests.
 
@@ -87,28 +84,26 @@ make clean       # delete everything that was built
 
 `test_create.c` runs as part of `make test` and prints PASS or FAIL for each check: foreground exit codes (0, 7, 127), a child killed by a signal, empty and badly quoted commands, background jobs being reaped by the `SIGCHLD` handler (no zombie left), and a background job ending while a foreground command runs. The last line should say `All tests passed (0 failed)`.
 
-To try it by hand, run `./procman` and use menu options 1 to 3, for example `echo hello` (foreground) and `sleep 30` (background). In `./procman --ui`, the Run panel uses F (foreground), B (background) and C (clear ended jobs).
+To try it by hand, run `./procman` and use menu options 1 to 3, for example `echo hello` (foreground) and `sleep 30` (background).
 
 ### Process listing (Saadia)
 
-`test_proclist.c` runs the three features and the Processes panel by themselves:
+`test_proclist.c` runs the three features by themselves:
 
 ```bash
 make test_proclist
 ./test_proclist list            # every process: PID, PPID, state, nice, name
 ./test_proclist details 1       # command line, state, parent, owner, threads, memory
 ./test_proclist tree 1          # process tree from PID 1 (try: ./test_proclist tree $$)
-./test_proclist ui              # Processes panel: arrows, Enter, T, Q to quit
 ```
 
 ### Process control (Ali)
 
-`test_control.c` runs kill/stop/continue, priority, the Ctrl+C handling and the Control panel by themselves. Start a target first in another terminal, for example `sleep 300 &`:
+`test_control.c` runs kill/stop/continue, priority and the Ctrl+C handling by themselves. Start a target first in another terminal, for example `sleep 300 &`:
 
 ```bash
 make test_control
 ./test_control signal           # kill / stop / continue menu
 ./test_control priority         # show and change the nice value
 ./test_control ctrlc            # small menu loop to try Ctrl+C; 0 to exit
-./test_control ui               # Control panel: P, K, X, S, C, +/-, Q to quit
 ```

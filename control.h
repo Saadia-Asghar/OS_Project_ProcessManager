@@ -20,7 +20,7 @@ void signal_menu(void);
 /* Sends signal 'sig' to 'pid' with kill(). Refuses pid <= 0 (those mean
    "a whole group" or "every process") and the manager's own PID.
    Returns 0 if it worked, -1 if not (errno says why). No printing,
-   so the ncurses UI can use it too. */
+   so signal_menu() decides what to show. */
 int send_signal(int pid, int sig);
 
 /* ---------- Feature 2: change priority ---------- */
